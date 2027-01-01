@@ -21,7 +21,7 @@ export function host({ id, title, blurb, game: G, options = [], modes = [2, 3, 4
   document.title = title;
   document.body.innerHTML = `<section id="setup" hidden><h1></h1><p id="blurb"></p><h2>How many teams?</h2><div id="picks"></div><div class="row"><a class="btn" id="menu" href="../game-night/index.html">All games</a></div></section>
   <section id="lobby" hidden><p id="phone">This is the TV screen. <a href="play.html">Joining on a phone? Tap here.</a></p>
-  <div class="row"><h1></h1><div class="sp"></div><span id="code"></span><button id="full">Full screen</button><button class="go" id="start" disabled>Start</button></div>
+  <div class="row"><h1></h1><div class="sp"></div><span id="code"></span><button id="clear" hidden>Remove everyone</button><button id="full">Full screen</button><button class="go" id="start" disabled>Start</button></div>
   <div class="row" id="opts"></div><div id="cards"></div><p id="howto"></p><div class="row"><span id="addr"></span></div></section>
   <section id="play" hidden><div id="stage"><canvas id="cv"></canvas><div id="hud"></div></div><button id="quit">End game</button>
   <div id="over" hidden><h1 id="wn"></h1><table id="tb"></table><div class="row"><button class="go" id="again">Play again</button><button id="back">Change teams</button><a class="btn" href="../game-night/index.html">All games</a></div></div></section>`;
@@ -67,10 +67,10 @@ export function host({ id, title, blurb, game: G, options = [], modes = [2, 3, 4
     for (let t = 0; t < G.mode; t++) {
       const d = el('div', 'card'), h = el('h2', '', G.teamName(t)), q = el('div', 'qr'), n = el('div', 'names'); h.style.background = G.color(t);
       if (online) q.innerHTML = qr(joinURL(t)); else q.append(el('p', '', 'Opening the room...'));
-      const l = ps.filter(p => p.team === t); l.forEach(p => { const b = el('button', 'chip', p.name + (p.tag ? ' (' + p.tag + ')' : '')); b.style.background = G.color(t); b.style.opacity = p.on ? 1 : .5; b.title = 'Click to remove ' + p.name; b.onclick = () => { G.kick(p.i); lobby(); }; n.append(b); });
+      const l = ps.filter(p => p.team === t); l.forEach(p => { const b = el('button', 'chip', p.name + (p.tag ? ' (' + p.tag + ')' : '')); b.append(el('i', '', '✕')); b.style.background = G.color(t); b.style.opacity = p.on ? 1 : .5; b.title = 'Click to remove ' + p.name; b.setAttribute('aria-label', 'Remove ' + p.name); b.onclick = () => { G.kick(p.i); lobby(); }; n.append(b); });
       if (!l.length) n.append(el('span', '', 'Scan to join')); d.append(h, q, n); c.append(d);
     }
-    const wait = G.notReady?.(); $('#start').disabled = !ps.length || !!wait; $('#howto').textContent = wait || G.howto; $('#code').textContent = online ? 'Room ' + code : 'Connecting...';
+    $('#clear').hidden = !ps.length; const wait = G.notReady?.(); $('#start').disabled = !ps.length || !!wait; $('#howto').textContent = wait || G.howto; $('#code').textContent = online ? 'Room ' + code : 'Connecting...';
     $('#addr').textContent = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) ? "Phones can't open \"localhost\". Load this page by the computer's network address or from GitHub Pages." : 'No camera? Open ' + new URL('play.html', location.href).href.replace(/^https?:\/\//, '') + ' and enter ' + code;
   }
 
@@ -95,6 +95,7 @@ export function host({ id, title, blurb, game: G, options = [], modes = [2, 3, 4
   modes.forEach(m => { const [c, r] = layout(m), b = el('button'), x = el('div', 'mini'); x.style.gridTemplate = `repeat(${r},1fr)/repeat(${c},1fr)`; for (let i = 0; i < m; i++) { const w = el('i'); w.style.background = G.color(i); x.append(w); } b.append(x, m + ' teams'); b.onclick = () => { audio(); G.setMode(m); picked = true; loop(); }; $('#picks').append(b); });
   const go = () => { audio(); G.start(); loop(); }; $('#start').onclick = $('#again').onclick = go; $('#back').onclick = () => { G.toLobby(); loop(); };
   $('#full').onclick = () => { audio(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+  $('#clear').onclick = function () { if (this.dataset.sure) { delete this.dataset.sure; this.textContent = 'Remove everyone'; [...G.players.keys()].forEach(i => G.kick(i)); lobby(); } else { this.dataset.sure = 1; this.textContent = 'Really remove everyone?'; setTimeout(() => { delete this.dataset.sure; this.textContent = 'Remove everyone'; }, 3000); } };
   $('#quit').onclick = function () { if (this.dataset.sure) { delete this.dataset.sure; this.textContent = 'End game'; G.toLobby(); loop(); } else { this.dataset.sure = 1; this.textContent = 'Really end it?'; setTimeout(() => { delete this.dataset.sure; this.textContent = 'End game'; }, 3000); } };
   code = mem(id + 'room') || newCode(); openRoom(); setInterval(loop, 100); loop(); requestAnimationFrame(anim); window.G = G;
 }

@@ -32,3 +32,5 @@ section{height:100%}.row{display:flex;gap:.7em;align-items:center;flex-wrap:wrap
 .log{position:absolute;left:.7em;right:.7em;display:grid;gap:.3em;justify-items:center}.log p{font:700 1.05em/1.25 var(--disp);padding:.25em .9em;text-align:center;animation:rise .3s both}.log .good{color:#ffd766}.log .bad{color:#ff8a78}@keyframes rise{from{opacity:0;transform:translateY(.5em)}}
 .view{position:absolute;border:.25em solid var(--c);border-radius:1.1em;overflow:hidden}.view .bar1{margin:0;border-radius:0}.view .pop{position:absolute;left:0;right:0;top:24%;text-align:center;font:800 3em/1.1 var(--disp);text-shadow:0 .06em .3em #000}.view .pop.bad{color:#ff8a78}.view .pop.good{color:#ffd766}
 .tags span.name{font-size:1.45em;font-weight:800;padding:.15em .8em}
+
+.chip i{font-style:normal;margin-left:.5em;opacity:.85}.chip:hover{filter:brightness(1.2)}
